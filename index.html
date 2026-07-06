@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Outlookを開いています…</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+    background: #f3f2f1;
+    color: #323130;
+    text-align: center;
+    padding: 24px;
+  }
+  .box { max-width: 320px; }
+  a { color: #0f6cbd; word-break: break-all; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <p>Outlookを開いています…</p>
+    <p style="font-size: 13px; color: #605e5c;">自動で開かない場合は<br><a id="fallback" href="#">こちらをタップ</a>してください</p>
+  </div>
+
+<script>
+(function () {
+  // このページ自身のクエリパラメータ(to, cc, subject, body)をそのまま
+  // OWAのcompose deeplinkに引き渡す
+  var params = new URLSearchParams(window.location.search);
+  var owaBase = "https://outlook.office.com/mail/deeplink/compose";
+  var owaUrl = owaBase + (params.toString() ? "?" + params.toString() : "");
+
+  document.getElementById("fallback").href = owaUrl;
+
+  var ua = navigator.userAgent || "";
+  var isAndroid = /Android/i.test(ua);
+
+  if (isAndroid) {
+    // outlook.office.com はOutlookアプリのApp Linksとして検証済みのため、
+    // 通常のhttps遷移だとOSがネイティブアプリに横取りしてしまう。
+    // package指定のintentでChromeを明示的に指定し、横取りを回避する。
+    var target = owaUrl.replace(/^https:\/\//, "");
+    var intentUrl =
+      "intent://" + target +
+      "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" +
+      encodeURIComponent(owaUrl) +
+      ";end";
+    window.location.href = intentUrl;
+  } else {
+    // iOS / PCブラウザはJS経由のリダイレクトであれば
+    // 通常ネイティブアプリのUniversal Linksに横取りされないため、そのまま遷移
+    window.location.replace(owaUrl);
+  }
+})();
+</script>
+</body>
+</html>
